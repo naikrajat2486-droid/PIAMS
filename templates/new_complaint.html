@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}<div class="row justify-content-center"><div class="col-lg-8"><div class="card p-4"><h2>Report infrastructure issue</h2>
+<form method="post" enctype="multipart/form-data"><label class="form-label">Category</label><select class="form-select mb-3" name="category"><option>Road/Pothole</option><option>Streetlight</option><option>Drainage</option><option>Water Pipeline</option></select>
+<label class="form-label">Description</label><textarea class="form-control mb-3" name="description" required></textarea><label class="form-label">Location / landmark</label><input class="form-control mb-3" name="location" required>
+<label class="form-label">Photo (PNG/JPG/WEBP, max 5 MB)</label><input class="form-control mb-3" type="file" name="image" accept="image/png,image/jpeg,image/webp">
+<label class="form-label">Severity (citizen estimate)</label><select class="form-select mb-3" name="severity"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select>
+<input type="hidden" name="latitude" id="lat"><input type="hidden" name="longitude" id="lon"><button type="button" class="btn btn-outline-secondary mb-3" onclick="getLocation()">Use my GPS location</button><span id="gpsmsg" class="small-muted"></span>
+<div><button class="btn btn-primary">Submit complaint</button></div></form></div></div></div>
+{% endblock %}{% block scripts %}<script>
+function getLocation(){const msg=document.getElementById('gpsmsg');if(!navigator.geolocation){msg.textContent='GPS not supported';return;}msg.textContent='Getting location...';navigator.geolocation.getCurrentPosition(p=>{document.getElementById('lat').value=p.coords.latitude;document.getElementById('lon').value=p.coords.longitude;msg.textContent='GPS location added';},()=>msg.textContent='Could not get GPS. Allow location access and use HTTPS or localhost.');}
+</script>{% endblock %}

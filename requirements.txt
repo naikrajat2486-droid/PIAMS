@@ -1,0 +1,8 @@
+Flask==3.1.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+qrcode[pil]==8.0
+Pillow>=10.0
+# Optional AI detection (install separately if your computer supports it):
+# ultralytics
+# opencv-python

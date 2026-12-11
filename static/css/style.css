@@ -1,0 +1,7 @@
+body { background:#f5f7fb; }
+.navbar-brand { font-weight:800; letter-spacing:.3px; }
+.hero { background:linear-gradient(120deg,#12345a,#2463a5); color:white; border-radius:18px; }
+.card { border:0; border-radius:14px; box-shadow:0 4px 18px rgba(20,40,70,.06); }
+.metric { font-size:1.8rem; font-weight:800; }
+.table td,.table th { vertical-align:middle; }
+.small-muted { color:#6c757d; font-size:.9rem; }

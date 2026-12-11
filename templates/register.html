@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}<div class="row justify-content-center"><div class="col-md-6"><div class="card p-4">
+<h2>Create account</h2><form method="post"><label class="form-label">Full name</label><input class="form-control mb-3" name="name" required>
+<label class="form-label">Email</label><input class="form-control mb-3" name="email" type="email" required>
+<label class="form-label">Password (minimum 6 characters)</label><input class="form-control mb-3" name="password" type="password" minlength="6" required>
+<label class="form-label">Role</label><select class="form-select mb-3" name="role"><option value="citizen">Citizen</option><option value="worker">Worker</option></select>
+<button class="btn btn-primary w-100">Register</button></form><p class="small-muted mt-2">Admin accounts are created separately and cannot be self-registered.</p></div></div></div>{% endblock %}

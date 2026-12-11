@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<div class="hero p-5 mb-4"><h1 class="display-5 fw-bold">AI-Powered Public Infrastructure Asset Monitoring System</h1>
+<p class="lead">Report, monitor and maintain roads, streetlights, drainage and public infrastructure.</p>
+<a class="btn btn-light btn-lg me-2" href="{{ url_for('register') }}">Get Started</a><a class="btn btn-outline-light btn-lg" href="{{ url_for('login') }}">Login</a></div>
+<div class="row g-3">{% for title,desc in [('Report issues','Citizens submit photos and GPS locations.'),('Manage assets','Admins register assets and QR codes.'),('Verify repairs','Workers submit repair evidence for admin approval.'),('Monitor hotspots','View reported issues on an interactive map.')] %}
+<div class="col-md-3"><div class="card p-3 h-100"><h5>{{ title }}</h5><p class="mb-0">{{ desc }}</p></div></div>{% endfor %}</div>
+{% endblock %}

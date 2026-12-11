@@ -1,0 +1,291 @@
+```html
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Admin Dashboard</h2>
+        <div class="card p-3 mb-4">
+    <h5>Preventive Maintenance Alerts</h5>
+
+    {% if maintenance_alerts %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <tr>
+                    <th>Asset</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Recommendation</th>
+                </tr>
+
+                {% for alert in maintenance_alerts %}
+                <tr>
+                    <td>{{ alert.asset.asset_code }}</td>
+                    <td>{{ alert.priority }}</td>
+                    <td>{{ alert.status }}</td>
+                    <td>{{ alert.recommendation }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% else %}
+        <p class="text-success mb-0">
+            No maintenance alerts. All assets are healthy.
+        </p>
+    {% endif %}
+</div>
+        <p class="text-muted">Manage complaints, workers and infrastructure assets.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('new_asset') }}">+ Register asset</a>
+</div>
+
+<div class="row g-3 my-2">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="small-muted">Complaints</div>
+            <div class="metric">{{ complaints|length }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="small-muted">Assets</div>
+            <div class="metric">{{ assets|length }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="small-muted">Workers</div>
+            <div class="metric">{{ workers|length }}</div>
+        </div>
+    </div>
+</div>
+
+<form method="post" action="{{ url_for('escalate_overdue') }}" class="mb-3">
+    <button class="btn btn-outline-danger">
+        Check overdue assignments / escalate
+    </button>
+</form>
+
+<div class="card p-3 mb-4">
+    <h5>Complaints</h5>
+
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <tr>
+                <th>ID</th>
+                <th>Category</th>
+                <th>Citizen</th>
+                <th>Status</th>
+                <th>Support</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for c in complaints %}
+            <tr>
+                <td>#{{ c.id }}</td>
+
+                <td>
+                    {{ c.category }}
+                    <div class="small-muted">{{ c.location }}</div>
+                </td>
+
+                <td>{{ c.reporter.name }}</td>
+
+                <td>{{ c.status }}</td>
+
+                <td>{{ c.id }}</td>
+
+                <td>
+
+                    <!-- Update complaint status -->
+                    <form class="d-flex flex-wrap gap-1 mb-1"
+                          method="post"
+                          action="{{ url_for('update_status', complaint_id=c.id) }}">
+
+                        <select class="form-select form-select-sm"
+                                name="status"
+                                style="max-width:170px">
+
+                            {% for s in ['Submitted','Verified','Assigned','In Progress','Under Verification','Completed','Rejected','Duplicate'] %}
+                            <option {% if c.status == s %}selected{% endif %}>
+                                {{ s }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <button class="btn btn-sm btn-outline-primary">
+                            Save
+                        </button>
+                    </form>
+
+                    <!-- Assign worker -->
+                    <form class="d-flex flex-wrap gap-1"
+                          method="post"
+                          action="{{ url_for('assign_worker', complaint_id=c.id) }}">
+
+                        <select class="form-select form-select-sm"
+                                name="worker_id"
+                                required
+                                style="max-width:150px">
+
+                            {% for w in workers %}
+                            <option value="{{ w.id }}">{{ w.name }}</option>
+                            {% endfor %}
+
+                        </select>
+
+                        <input class="form-control form-control-sm"
+                               type="date"
+                               name="deadline"
+                               style="max-width:145px">
+
+                        <button class="btn btn-sm btn-success">
+                            Assign
+                        </button>
+                    </form>
+
+                    <!-- Duplicate complaint management -->
+                    {% if c.status == 'Duplicate' %}
+
+                    <div class="alert alert-warning mt-2 p-2">
+                        This complaint is a duplicate of Complaint
+                        #{{ c.duplicate_of_id }}
+                    </div>
+
+                    {% else %}
+
+                    <form method="post"
+                          action="{{ url_for('mark_duplicate', complaint_id=c.id) }}"
+                          class="d-flex flex-wrap gap-1 mt-2">
+
+                        <select name="original_id"
+                                class="form-select form-select-sm"
+                                style="max-width:200px"
+                                required>
+
+                            <option value="">Select original complaint</option>
+
+                            {% for original in complaints %}
+
+                                {% if original.id != c.id
+                                    and original.category == c.category
+                                    and original.status != 'Duplicate'
+                                    and not original.duplicate_of_id %}
+
+                                <option value="{{ original.id }}">
+                                    Complaint #{{ original.id }}
+                                </option>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </select>
+
+                        <button type="submit"
+                                class="btn btn-sm btn-warning">
+                            Mark as Duplicate
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                    <!-- Repair verification -->
+                    {% for m in c.maintenance %}
+
+                        {% if m.verification_status == 'Pending' %}
+
+                        <div class="mt-2 small">
+                            Repair awaiting verification
+                        </div>
+
+                        <form method="post"
+                              action="{{ url_for('verify_repair', maintenance_id=m.id) }}"
+                              class="d-inline">
+
+                            <button name="decision"
+                                    value="approve"
+                                    class="btn btn-sm btn-success">
+                                Approve
+                            </button>
+
+                            <button name="decision"
+                                    value="reject"
+                                    class="btn btn-sm btn-danger">
+                                Reject
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="6">No complaints.</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+    </div>
+</div>
+
+<!-- Registered assets and health score -->
+<div class="card p-3">
+    <h5>Registered assets and health score</h5>
+
+    <table class="table">
+        <tr>
+            <th>Asset</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Condition</th>
+            <th>Score</th>
+            <th>QR</th>
+        </tr>
+
+        {% for a in assets %}
+
+        <tr>
+            <td>
+                <a href="{{ url_for('asset_detail', asset_id=a.id) }}">
+                    {{ a.asset_code }} – {{ a.name }}
+                </a>
+            </td>
+
+            <td>{{ a.category }}</td>
+            <td>{{ a.location }}</td>
+            <td>{{ a.condition }}</td>
+            <td>{{ health_score(a) }}/100</td>
+
+            <td>
+                {% if a.qr_filename %}
+                <img src="{{ url_for('uploaded_file', filename=a.qr_filename) }}"
+                     width="55">
+                {% endif %}
+            </td>
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="6">No assets registered.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+</div>
+
+{% endblock %}
+```

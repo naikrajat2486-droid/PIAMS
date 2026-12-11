@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}<div class="row justify-content-center"><div class="col-lg-7"><div class="card p-4"><h2>Register infrastructure asset</h2><form method="post">
+<label class="form-label">Asset Code</label>
+<input class="form-control mb-2" value="Generated automatically by PIAMS" readonly>
+<label class="form-label">Asset Name</label>
+<input class="form-control mb-2" name="name"
+       placeholder="Enter asset name" required>
+<label class="form-label">Category</label><select class="form-select mb-2" name="category"><option>Road</option><option>Streetlight</option><option>Drainage</option><option>Water Pipeline</option></select>
+<label class="form-label">Address</label>
+<input class="form-control mb-2" name="location" placeholder="Enter full address" required>
+
+<label class="form-label">Landmark</label>
+<input class="form-control mb-2" name="landmark" placeholder="Enter nearby landmark">
+<label class="form-label">Condition</label><select class="form-select mb-2" name="condition"><option>Good</option><option>Moderate</option><option>Poor</option><option>Critical</option></select>
+<label class="form-label">Installation date</label><input class="form-control mb-2" type="date" name="installation_date"><label class="form-label">Last inspection date</label><input class="form-control mb-3" type="date" name="last_inspection_date">
+<button class="btn btn-primary">Save asset and generate QR</button></form></div></div></div>{% endblock %}

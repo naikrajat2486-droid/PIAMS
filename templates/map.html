@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+
+<h2>Damage Hotspot Map</h2>
+
+<p class="text-muted">
+    Visualise complaint concentration across different locations.
+    Red indicates higher complaint density, yellow indicates medium density,
+    and green indicates lower density.
+</p>
+
+<div id="map" style="height:560px;border-radius:14px"></div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+<script>
+
+const points = {{ points|tojson }};
+
+const map = L.map('map').setView([20.5937, 78.9629], 5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+// Create complaint markers
+const markers = L.layerGroup();
+
+points.forEach(p => {
+    L.marker([p.lat, p.lon])
+        .bindPopup(
+            p.title + '<br>Status: ' + p.status
+        )
+        .addTo(markers);
+});
+
+// Create hotspot heatmap
+const heatPoints = points.map(p => [
+    Number(p.lat),
+    Number(p.lon),
+    1.0
+]);
+
+const heatmap = L.heatLayer(heatPoints, {
+    radius: 50,
+    blur: 30,
+    maxZoom: 18,
+    minOpacity: 0.6,
+    max: 1.0,
+    gradient: {
+        0.2: 'green',
+        0.5: 'yellow',
+        0.8: 'orange',
+        1.0: 'red'
+    }
+});
+
+// Display both layers
+heatmap.addTo(map);
+markers.addTo(map);
+
+// Layer selection
+L.control.layers(null, {
+    'Damage Hotspots': heatmap,
+    'Complaint Markers': markers
+}).addTo(map);
+
+// Zoom to complaint locations
+if (points.length > 0) {
+    const bounds = L.latLngBounds(
+        points.map(p => [p.lat, p.lon])
+    );
+
+    map.fitBounds(bounds.pad(0.2));
+}
+
+</script>
+
+{% endblock %}

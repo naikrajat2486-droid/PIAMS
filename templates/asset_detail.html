@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<div class="card p-4"><h2>{{ asset.asset_code }} – {{ asset.name }}</h2><p>{{ asset.category }} · {{ asset.location }}</p><h3>{{ score }}/100</h3><p>Infrastructure Health Score (maintenance planning indicator only)</p>
+<p>Condition: {{ asset.condition }} · Installed: {{ asset.installation_date or 'Not recorded' }} · Last inspection: {{ asset.last_inspection_date or 'Not recorded' }}</p>
+{% if asset.qr_filename %}<h5>Asset QR code</h5><img src="{{ url_for('uploaded_file', filename=asset.qr_filename) }}" width="180">{% endif %}
+<h5 class="mt-3">Related complaints</h5>{% for c in complaints %}<p>Complaint #{{ c.id }} – {{ c.category }} – {{ c.status }}</p>{% else %}<p>No linked complaints currently.</p>{% endfor %}</div>{% endblock %}
